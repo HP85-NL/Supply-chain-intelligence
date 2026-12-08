@@ -8,11 +8,10 @@
 ![Supabase](https://img.shields.io/badge/Database-Supabase%20%2F%20PostgreSQL-3ecf8e?style=for-the-badge&logo=supabase)
 ![Docker](https://img.shields.io/badge/Container-Docker-2496ed?style=for-the-badge&logo=docker)
 ![Quadratic](https://img.shields.io/badge/Analysis-Quadratic%20AI-7c3aed?style=for-the-badge)
-![Python](https://img.shields.io/badge/Code-Python-3776ab?style=for-the-badge&logo=python)
 
 **Built to demonstrate modern supply chain analytics for top FMCG companies in the Netherlands**
 
-[KPI Results](Screenshots/KPI%20result.png) · [Pipeline](Screenshots/Data%20Model.png) 
+[KPI Results](Screenshots/KPI_result.png) · [Data model](Screenshots/Data%20Model.png) · [Workflow video](N8N%20workflow.mp4) · [Case study](https://hp85-nl.github.io/Portfolio/patel-mart.html)
 
 </div>
 
@@ -20,14 +19,16 @@
 
 ## 📌 Project Overview
 
-Patel Mart is a **Gujarat-based organic food manufacturer** that recently expanded to the United States. Rapid growth exposed a critical supply chain vulnerability: **immature order management** causing customer dissatisfaction.
+> **Course dataset, renamed.** The order data comes from the [Codebasics](https://codebasics.io) supply chain challenge (the "AtliQ Mart" FMCG case), renamed here as Patel Mart. It is not a real company's data, and the stakeholder names below come from the challenge brief. Dates were shifted to 2025. A separate project, [DemandIQ NL](https://github.com/HP85-NL/demandiq-nl), uses the name "Patel Mart B.V." for a different fictional business; the two are not connected. All figures below are observed in the dataset; no savings are estimated.
+
+In the challenge scenario, Patel Mart is a **Gujarat-based food manufacturer** that recently expanded to the United States. Rapid growth exposed a critical supply chain vulnerability: **immature order management** causing customer dissatisfaction.
 
 | Stakeholder | Problem Identified |
 |---|---|
-| COO — Bruce Hurali | Supply chain immaturity causing poor order management |
-| Head of Analytics — Tony Sharma | Root cause: failure to maintain optimum inventory levels |
+| COO — Bruce Hurali (fictional) | Supply chain immaturity causing poor order management |
+| Head of Analytics — Tony Sharma (fictional) | Root cause: failure to maintain optimum inventory levels |
 
-**This project delivers an end-to-end AI-powered analytics system** that automatically ingests daily supply chain data, stores it in a cloud database, and generates real-time KPI insights — replacing hours of manual reporting with continuous intelligence.
+**This project delivers an end-to-end AI-powered analytics system** that automatically ingests daily supply chain data, stores it in a cloud database, and calculates fulfilment KPIs per customer — removing a manual daily loading step (time saved not measured).
 
 ---
 
@@ -163,46 +164,38 @@ Beverages     65.88%         96.60%    ← Inventory allocation
 Dairy         65.99%         96.62%    ← Inventory allocation  
 Food          66.13%         96.60%    ← Inventory allocation
 
-All categories show identical pattern → SYSTEMIC planning failure,
-NOT category-specific. Root cause: inventory allocation, not production.
+All categories show the same pattern → points to how stock is allocated
+across orders rather than one product group. The data has no stock levels,
+so it cannot prove the cause.
 ```
 
 ### ⏱️ Delivery Delay Analysis
 - **Total late deliveries:** 7,444
 - **Average delay:** 1.69 days
 - **Maximum delay:** 3 days
-- **Implication:** Short but frequent → last-mile logistics failure, not warehousing
+- **Implication:** short but frequent delays; the data has no transport details, so the cause cannot be confirmed
 
 ---
 
 ## 📁 Repository Structure
 
 ```
-PatelMart-supply-chain-intelligence/
+Supply-chain-intelligence/
 │
+├── N8N workflow.mp4                  # Screen recording of the n8n workflow running
 │
-├── 📁 pipeline/
-│   └── n8n_workflow.json             # Exported n8n workflow
-│
-├── 📁 sql/
+├── 📁 SQL/
 │   ├── schema.sql                    # Table creation scripts
-│   └── kpi_queries.sql               # KPI calculation queries
-│   └── Supply_Chain_KPI_Calculations.sql             
-│   └── top_customers_kpi.sql
-|
-├── 📁 screenshots/
-│   ├── n8n_workflow.png
-│   ├── gmail_trigger.png
-│   ├── postgres_node.png
-│   ├── supabase_tables.png
-│   ├── quadratic_kpi_results.png
-│   └── quadratic_top_customers.png
+│   ├── supply_chain_kpis.sql         # Fulfilment KPI calculations
+│   ├── kpi_queries.sql               # Customer and revenue queries
+│   └── top_customers_kpi.sql         # Top customers by order value
 │
-├── 📁 report/
-│   └── Patel_Mart_Supply_Chain_Intelligence_Report.pdf
+├── 📁 Screenshots/                   # Pipeline, data model, Supabase, Quadratic AI results
 │
 └── README.md
 ```
+
+Not yet published: the exported n8n workflow (JSON, without credentials), the raw and cleaned CSV files, and a written report.
 
 ---
 
@@ -216,8 +209,8 @@ PatelMart-supply-chain-intelligence/
 
 ### Step 1 — Clone the Repository
 ```bash
-git clone https://github.com/YOUR_USERNAME/atliq-supply-chain-intelligence.git
-cd atliq-supply-chain-intelligence
+git clone https://github.com/HP85-NL/Supply-chain-intelligence.git
+cd Supply-chain-intelligence
 ```
 
 ### Step 2 — Start n8n with Docker
@@ -234,20 +227,21 @@ Then open: `http://localhost:5678`
 
 ### Step 3 — Set Up Supabase
 1. Create a new project at [supabase.com](https://supabase.com)
-2. Run `sql/schema.sql` in the Supabase SQL Editor
-3. Import cleaned CSV files from `data/cleaned/` via Table Editor
+2. Run `SQL/schema.sql` in the Supabase SQL Editor
+3. Import the challenge CSV files via Table Editor (not included in this repository; available from the Codebasics challenge)
 
 ### Step 4 — Import n8n Workflow
-1. In n8n, go to **Workflows** → **Import from file**
-2. Select `pipeline/n8n_workflow.json`
-3. Update Gmail credentials and Supabase connection details
+The workflow JSON is not yet in the repository; see `N8N workflow.mp4` and `Screenshots/WorkFlow.png` for its structure (Gmail Trigger → two Extract from File nodes → two Postgres inserts). To rebuild it:
+1. In n8n, create a Gmail Trigger filtered on `INBOX` + `Subject: Daily Sales`
+2. Add two **Extract from File** nodes (order_line and aggregate CSVs)
+3. Add two **Postgres** insert nodes with your Supabase connection details
 4. Activate the workflow ✅
 
 ### Step 5 — Connect Quadratic AI
 1. Sign up at [quadratichq.com](https://quadratichq.com)
 2. Create new spreadsheet → **Connect data** → PostgreSQL
 3. Use your Supabase pooler connection details
-4. Use the prompts in `analysis/` to generate KPIs
+4. Ask for the KPIs in plain language, or run the queries in `SQL/supply_chain_kpis.sql`
 
 ---
 
@@ -284,7 +278,6 @@ SUPABASE_PASSWORD=your_password_here
 | [Supabase](https://supabase.com) | Cloud | PostgreSQL database + REST API |
 | [Docker Desktop](https://docker.com) | 4.69+ | n8n container environment |
 | [Quadratic AI](https://quadratichq.com) | Latest | AI-powered spreadsheet analysis |
-| Python | 3.12 | Data cleaning + KPI validation |
 | PostgreSQL | 15 | Relational database (via Supabase) |
 
 ---
@@ -297,7 +290,7 @@ Passionate about combining supply chain domain expertise with modern AI tools to
 
 📍 Based in the Netherlands | Targeting roles at Unilever, Philips, PostNL, Jumbo, Heineken
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077b5?style=flat-square&logo=linkedin)](https://linkedin.com/in/YOUR_PROFILE)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077b5?style=flat-square&logo=linkedin)](https://www.linkedin.com/in/harshil-patel-188b2274/) · [Portfolio](https://hp85-nl.github.io/Portfolio/)
 
 ---
 
@@ -308,5 +301,5 @@ This project is for portfolio and educational purposes.
 ---
 
 <div align="center">
-<sub>Built with n8n · Supabase · Quadratic AI · Python · Docker</sub>
+<sub>Built with n8n · Supabase · Quadratic AI · SQL · Docker</sub>
 </div>
